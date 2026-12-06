@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omegel TV Live Chat</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d33;--line:#2a3656;--text:#f4f7ff;--muted:#aab6d3;--accent:#7c5cff;--accent2:#23c6a8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1b2850 0,#0b1020 48%);font:16px/1.5 system-ui,Arial,sans-serif;color:var(--text);min-height:100vh}
+header{padding:22px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff16}
+.logo{font-weight:800;font-size:1.25rem;letter-spacing:.3px}.logo span{color:#9b88ff}
+.pill{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:.85rem}
+main{max-width:1000px;margin:45px auto;padding:0 20px}.hero{text-align:center;margin-bottom:30px}
+h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.1;margin:0 0 14px}.hero p{color:var(--muted);max-width:650px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:linear-gradient(160deg,#1a2541,#121a2d);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 16px 40px #0003}
+.card h2{margin:0 0 8px}.card p{color:var(--muted);margin:0 0 18px}
+button{border:0;border-radius:12px;padding:12px 17px;background:var(--accent);color:white;font-weight:700;font-size:1rem;cursor:pointer}
+button.secondary{background:#263452;border:1px solid #3a4b70}button:disabled{opacity:.5;cursor:not-allowed}
+.full{width:100%}.status{color:var(--accent2);font-size:.9rem;min-height:24px;margin-top:12px}
+.chat{margin-top:18px;display:none}.chat.active{display:block}
+.chatbox{height:220px;overflow:auto;background:#0c1427;border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.msg{background:#202d4b;padding:8px 11px;border-radius:10px;margin:7px 0;max-width:85%;overflow-wrap:anywhere}
+.row{display:flex;gap:8px}.row input{min-width:0;flex:1;background:#0c1427;border:1px solid var(--line);border-radius:10px;padding:12px;color:white}
+.video-placeholder{height:230px;background:#080d19;border:1px dashed #526184;border-radius:14px;display:grid;place-items:center;color:var(--muted);text-align:center;padding:18px;margin:12px 0}
+.note{margin-top:22px;padding:16px 18px;border:1px solid #6a5b2b;background:#292414;border-radius:14px;color:#f4e5b0;font-size:.92rem}
+footer{text-align:center;color:#8390ae;padding:30px 15px;font-size:.85rem}
+@media(max-width:680px){.grid{grid-template-columns:1fr}header{padding:18px 5%}main{margin:30px auto}}
+</style>
+</head>
+<body>
+<header><div class="logo">OMEGEL <span>TV</span> LIVE CHAT</div><div class="pill">Private demo</div></header>
+<main>
+<section class="hero">
+<h1>Talk. Connect. <span style="color:#9b88ff">Stay Safe.</span></h1>
+<p>A simple starting design for private chats with people you know. This free demo runs in your browser; it does not connect you to strangers yet.</p>
+</section>
+<section class="grid">
+<div class="card">
+<h2>💬 Private Text Chat</h2>
+<p>Try the local chat interface. Messages stay in this browser demo and are not sent to another person.</p>
+<button class="full" onclick="openText()">Open text chat</button>
+<div id="textStatus" class="status" aria-live="polite"></div>
+</div>
+<div class="card">
+<h2>📹 Private Video Chat</h2>
+<p>Preview your camera locally. A real call needs a secure server and a private invite connection.</p>
+<button class="full" onclick="startCamera()">Start camera preview</button>
+<div id="videoStatus" class="status" aria-live="polite"></div>
+</div>
+</section>
+<section id="textPanel" class="card chat">
+<h2>Text chat demo</h2>
+<div id="messages" class="chatbox" aria-live="polite"><div class="msg">Welcome! This is a local preview, not a live connection.</div></div>
+<form class="row" onsubmit="sendMessage(event)">
+<input id="messageInput" maxlength="300" placeholder="Type a test message…" autocomplete="off" aria-label="Message">
+<button type="submit">Send</button>
+</form>
+</section>
+<section id="videoPanel" class="card chat">
+<h2>Camera preview</h2>
+<div class="video-placeholder"><video id="localVideo" autoplay muted playsinline style="width:100%;height:100%;max-height:230px;object-fit:cover;border-radius:10px;display:none"></video><span id="videoHint">Your camera preview will appear here.</span></div>
+<button class="secondary" onclick="stopCamera()">Stop camera</button>
+</section>
+<div class="note"><strong>Safety & privacy:</strong> This starter version is private and local only. Before adding real people or live calls, the site needs invite-only access, moderation, report/block tools, secure connections, and appropriate age protections. Never share your address, school, phone number, or private photos with strangers.</div>
+</main>
+<footer>Omegel TV Live Chat · Free starter prototype</footer>
+<script>
+let cameraStream=null;
+function openText(){document.getElementById('textPanel').classList.add('active');document.getElementById('textStatus').textContent='Text demo opened.'}
+function sendMessage(e){e.preventDefault();const input=document.getElementById('messageInput');const value=input.value.trim();if(!value)return;const box=document.getElementById('messages');const item=document.createElement('div');item.className='msg';item.textContent=value;box.appendChild(item);box.scrollTop=box.scrollHeight;input.value=''}
+async function startCamera(){const status=document.getElementById('videoStatus');try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera preview needs HTTPS or localhost in a supported browser.');cameraStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});const video=document.getElementById('localVideo');video.srcObject=cameraStream;video.style.display='block';document.getElementById('videoHint').style.display='none';document.getElementById('videoPanel').classList.add('active');status.textContent='Camera preview is on. It is not being broadcast.'}catch(err){status.textContent=err.message||'Camera permission was not available.'}}
+function stopCamera(){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}const video=document.getElementById('localVideo');video.srcObject=null;video.style.display='none';document.getElementById('videoHint').style.display='block';document.getElementById('videoStatus').textContent='Camera stopped.'}
+</script>
+</body>
+</html>
